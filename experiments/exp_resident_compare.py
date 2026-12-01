@@ -92,6 +92,28 @@ PRESET_CONFIGS = {
         affinity_use_kernels=True,
         ops_opt=True,
     ),
+    # 分子级两阶段晋级筛选：Stage-1 极速哨兵配置（纯序列+SMILES 盲筛，零晶体模板）
+    "scout_srec1_arec1_s1": dict(
+        structure_method="dpm2m", structure_schedule="geometric", structure_steps=16,
+        structure_recycling=1, structure_samples=1,
+        affinity_method="dpm2m", affinity_schedule="geometric", affinity_steps=16,
+        affinity_recycling=1, affinity_samples=1,
+        affinity_use_kernels=True,
+    ),
+    "scout_srec0_arec0_s1": dict(
+        structure_method="dpm2m", structure_schedule="geometric", structure_steps=16,
+        structure_recycling=0, structure_samples=1,
+        affinity_method="dpm2m", affinity_schedule="geometric", affinity_steps=16,
+        affinity_recycling=0, affinity_samples=1,
+        affinity_use_kernels=True,
+    ),
+    "scout_srec0_arec0_dpm8": dict(
+        structure_method="dpm2m", structure_schedule="geometric", structure_steps=8,
+        structure_recycling=0, structure_samples=1,
+        affinity_method="dpm2m", affinity_schedule="geometric", affinity_steps=8,
+        affinity_recycling=0, affinity_samples=1,
+        affinity_use_kernels=True,
+    ),
     # 两阶段解耦对照配置
     "s_dpm16_a_stock200": dict(
         structure_method="dpm2m", structure_schedule="geometric", structure_steps=16,

@@ -1,0 +1,105 @@
+{
+  "job_id": 32075134,
+  "partition": "gpu_a800",
+  "node": "s61b04n01",
+  "gpu": "NVIDIA A800-SXM4-80GB",
+  "torch": "2.11.0+cu128",
+  "boltz": "2.2.1",
+  "slurm_state": "COMPLETED",
+  "exit_code": "0:0",
+  "slurm_elapsed": "00:44:07",
+  "remote_results": "/lustre3/lhlai_pkuhpc/llt/boltz2_acclerate/results/hsp90_a800_funnel_32075134",
+  "remote_log": "/lustre3/lhlai_pkuhpc/llt/boltz2_acclerate/results/hsp90-funnel-a800-32075134.log",
+  "dataset": "HSP90 (4YKR) full 180 ligands",
+  "total_ligands": 180,
+  "quant_ligands": 147,
+  "actives_le_1uM": 73,
+  "actives_le_100nM": 41,
+  "same_node_stock_200_ref_s_mol": 25.02,
+  "standalone": {
+    "dpm2m_16_affkern_tc05": {
+      "s_mol": 5.5962,
+      "speedup_vs_stock": 4.471,
+      "struct_fwd_s_mol": 2.6574,
+      "aff_fwd_s_mol": 2.4745,
+      "quant_pearson_r": 0.4890,
+      "quant_spearman_rho": 0.4544,
+      "quant_kendall_tau": 0.3200,
+      "quant_crmse_kcal": 1.5306,
+      "screen_100nM_prob": {"auroc": 0.7901, "ap": 0.6486, "ef10": 3.6585, "hits10": 15},
+      "screen_100nM_neg_val": {"auroc": 0.8049, "ap": 0.6746, "ef10": 3.6585, "hits10": 15},
+      "screen_1uM_prob": {"auroc": 0.7621, "ap": 0.7482, "ef10": 2.3288}
+    },
+    "scout_srec1_arec1_s1": {
+      "s_mol": 3.3110,
+      "speedup_vs_stock": 7.557,
+      "struct_fwd_s_mol": 1.5472,
+      "aff_fwd_s_mol": 1.3154,
+      "vs_tc05_prob_spearman": 0.9905,
+      "vs_tc05_val_spearman": 0.9815,
+      "quant_pearson_r": 0.4897,
+      "quant_spearman_rho": 0.4600,
+      "quant_kendall_tau": 0.3251,
+      "quant_crmse_kcal": 1.5332,
+      "screen_100nM_prob": {"auroc": 0.7908, "ap": 0.6429, "ef10": 3.6585, "hits10": 15},
+      "screen_100nM_neg_val": {"auroc": 0.8093, "ap": 0.6831, "ef10": 3.6585, "hits10": 15},
+      "screen_1uM_prob": {"auroc": 0.7725, "ap": 0.7547, "ef10": 2.3288}
+    },
+    "scout_srec0_arec0_s1": {
+      "s_mol": 2.3587,
+      "speedup_vs_stock": 10.607,
+      "struct_fwd_s_mol": 1.0025,
+      "aff_fwd_s_mol": 0.9055,
+      "vs_tc05_prob_spearman": 0.9268,
+      "vs_tc05_val_spearman": 0.9289,
+      "quant_pearson_r": 0.4353,
+      "quant_spearman_rho": 0.4150,
+      "quant_kendall_tau": 0.2849,
+      "quant_crmse_kcal": 1.5644,
+      "screen_100nM_prob": {"auroc": 0.7636, "ap": 0.5665, "ef10": 3.4146, "hits10": 14},
+      "screen_100nM_neg_val": {"auroc": 0.7852, "ap": 0.6369, "ef10": 3.4146, "hits10": 14},
+      "screen_1uM_prob": {"auroc": 0.7559, "ap": 0.7164, "ef10": 2.1918}
+    },
+    "scout_srec0_arec0_dpm8": {
+      "s_mol": 1.9891,
+      "speedup_vs_stock": 12.579,
+      "struct_fwd_s_mol": 0.8067,
+      "aff_fwd_s_mol": 0.7317,
+      "vs_tc05_prob_spearman": 0.9285,
+      "vs_tc05_val_spearman": 0.9304,
+      "quant_pearson_r": 0.4449,
+      "quant_spearman_rho": 0.4248,
+      "quant_kendall_tau": 0.2897,
+      "quant_crmse_kcal": 1.5528,
+      "screen_100nM_prob": {"auroc": 0.7684, "ap": 0.5639, "ef10": 3.1707, "hits10": 13},
+      "screen_100nM_neg_val": {"auroc": 0.7879, "ap": 0.6370, "ef10": 3.4146, "hits10": 14},
+      "screen_1uM_prob": {"auroc": 0.7580, "ap": 0.7139, "ef10": 2.1918}
+    }
+  },
+  "key_funnels_to_tc05_100nM": {
+    "scout_srec0_arec0_dpm8_top15": {
+      "eff_s_mol": 2.829,
+      "speedup_vs_stock": 8.85,
+      "prob": {"ef10": 3.90, "hits10": 16, "ap": 0.609, "auroc": 0.772},
+      "neg_val": {"ef10": 3.66, "hits10": 15, "ap": 0.649, "auroc": 0.790}
+    },
+    "scout_srec0_arec0_dpm8_top20": {
+      "eff_s_mol": 3.108,
+      "speedup_vs_stock": 8.05,
+      "prob": {"ef10": 3.66, "hits10": 15, "ap": 0.606, "auroc": 0.772},
+      "neg_val": {"ef10": 3.66, "hits10": 15, "ap": 0.666, "auroc": 0.795}
+    },
+    "scout_srec0_arec0_dpm8_top25": {
+      "eff_s_mol": 3.388,
+      "speedup_vs_stock": 7.38,
+      "prob": {"ef10": 3.66, "hits10": 15, "ap": 0.628, "auroc": 0.780},
+      "neg_val": {"ef10": 3.66, "hits10": 15, "ap": 0.665, "auroc": 0.795}
+    },
+    "scout_srec1_arec1_s1_top20": {
+      "eff_s_mol": 4.430,
+      "speedup_vs_stock": 5.65,
+      "prob": {"ef10": 3.66, "hits10": 15, "ap": 0.652, "auroc": 0.792},
+      "neg_val": {"ef10": 3.66, "hits10": 15, "ap": 0.679, "auroc": 0.809}
+    }
+  }
+}
