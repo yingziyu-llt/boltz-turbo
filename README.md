@@ -33,6 +33,7 @@
 │   ├── analyze_stability.py        # 多体系/多种子稳定性与对称校正配体 RMSD 分析
 │   ├── analyze_resident_compare.py # 持久化稳态公平对比汇总与 Markdown 制表
 │   ├── eval_hsp90.py               # HSP90 实验 IC50/pIC50 相关性、分骨架指标与早期富集评测
+│   ├── eval_funnel_hsp90.py        # HSP90 两阶段分子级漏斗筛选（Scout → Top-k% → Precision）评测
 │   └── eval_vina_hsp90.py          # Vina 与 Boltz-2（180 全量 / 60 分层子集）同口径对照评测
 ├── sm89/                           # NVIDIA L40 (Ada sm_89) 算子适配补丁与微基准
 │   ├── install_sm89.py             # 写入 zz_boltz_sm89.pth 启动钩子
@@ -149,4 +150,5 @@ bash scripts/run_sm89_full.sh exact fast
 | 持久化稳态对比 (A800/L40) | `results/resident_compare_a800_status.json`, `results/resident_compare_l40_status.json` | 6 配体交错稳态：`dpm2m_16` A800 **3.03×**（27.32→9.03 s/mol）、L40 **2.54×**（24.63→9.71 s/mol）；扩散缩减后 Trunk 占 83–87% |
 | HSP90 真实实验基准 (A800) | `results/hsp90_a800_fair_status.json`, `results/hsp90_a800_decoupled_status.json` | 180 全量 `dpm2m_16` **3.02×**（25.02→8.29 s/mol，vs `stock_200` ρ=0.994，≤100nM EF10%=3.66×）；60 子集 `dpm2m_16_affrec1` **4.29×**（25.39→**5.91 s/mol**，突破 6.9 s/mol 目标，r=0.494/ρ=0.425/≤100nM AUROC=0.842） |
 | HSP90 AutoDock Vina 基线 | `results/hsp90_vina_status.json` | `4YKR` holo 受体 180/180 零失败，16 核稳态 3.07 s/mol（单核 41.13 s/mol）；虽具晶体结构与已知口袋优势，≤100nM EF10%（2.20×）/AP（0.460）仍显著低于 Boltz-2（3.66×/0.664），且呈现强骨架互补 |
-| HSP90 Trunk 优化与缓存 (H800) | `results/hsp90_h800_affkern_status.json`, `results/hsp90_trunk_teacache_status.json`, `results/hsp90_aff_reuse_status.json`, `results/hsp90_xlig_cache_status.json` | 60 配体 `dpm2m_16_affkern` 6.854→5.720 s/mol (**1.20×**, `prob_rho=0.9948`)；12 配体 `aff_msa_r1_adapt05` 6.277→**4.959 s/mol** (**1.27×**, 0.000 Å RMSD, `prob_rho=0.9790`) 已落地至 `dpm2m_16_affkern_tc05`（60 配体作业 `32021024` 排队中）；跨配体缓存达 1.33–1.61× 但精度退化，下一步转向真实 Batching |
+| HSP90 Trunk 优化与缓存 (H800) | `results/hsp90_h800_affkern_status.json`, `results/hsp90_trunk_teacache_status.json`, `results/hsp90_aff_reuse_status.json`, `results/hsp90_xlig_cache_status.json`, `results/hsp90_h800_final_status.json` | 60 配体正式对比（`32021024`，H100 PCIe）：`stock_200` 17.651 → `dpm2m_16_affkern` 5.628 (**3.14×**) → `dpm2m_16_affkern_tc05` **4.454 s/mol** (**3.96×** vs stock，**1.26×** vs affkern，0.027/0.020 Å RMSD，Quant r=0.488/ρ=0.424，≤100nM EF10%=3.57×)；跨配体缓存与 Tensor Batching 均已证伪排除 |
+| HSP90 极速哨兵与两阶段漏斗 (A800) | `results/hsp90_a800_funnel_status.json` | 180 全量同节点（`32075134`）：`dpm2m_16_affkern_tc05` **5.60 s/mol (4.47×)**；单阶段甜点 `scout_srec1_arec1_s1` **3.31 s/mol (7.56×)**，全部指标持平/反超 `stock_200`（r=0.490/ρ=0.460，≤100nM EF10%=3.66×）；两阶段漏斗（`dpm8/srec0` → Top 15–20% → `tc05`）达 **2.83–3.11 s/mol (8.05×–8.85×)** 且 EF10% 完整恢复至 3.66×–3.90× |

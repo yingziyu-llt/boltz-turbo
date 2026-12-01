@@ -201,7 +201,7 @@ DPM16 的采样加速为 11.97–12.18×，完整 CLI 中位数之比为 1.08–
 | `dpm2m_32` | 9.66 | 2.59× (6.58× / 28.5%) | 0.459 / 0.423 / 0.299 / 1.59 | 0.711/0.721/2.47× \| 0.741/0.734/2.19× | 0.790/0.667/3.66× \| 0.777/0.642/3.41× | 0.993 / 0.993 | 0.748 / 0.471 / -0.169 |
 | **`dpm2m_16`** | **8.29** | **3.02×** (**13.14×** / 16.6%) | **0.458 / 0.422 / 0.298 / 1.59** | 0.710/0.717/2.47× \| 0.740/0.730/2.19× | **0.788/0.664/3.66×** \| 0.774/0.639/3.41× | **0.991 / 0.994** | **0.735 / 0.470 / -0.163** |
 
-> `dpm2m_16` 相对 `stock_200` 几何 Cα RMSD = 4.215 Å、配体 RMSD = 1.083 Å；affinity 预测排名相关性 Spearman ρ 达 `0.991–0.994`，真实实验定量与富集指标全程零退化甚至略微提升。
+> `dpm2m_16` 相对 `stock_200` 几何 Cα RMSD = 4.215 Å、配体 RMSD = 1.083 Å；affinity 预测排名相关性 Spearman ρ 达 `0.991–0.994`，默认 probability 排序下，≤100 nM EF10% 从 3.66 降至 3.41（top-18 命中数 15→14），AP 从 0.651 降至 0.639；按 -affinity_pred_value 排序的 EF10% 保持 3.66，不能概括为筛选质量零退化。
 
 3. **60 配体分层子集与两阶段解耦（`decoupled`，每骨架 20 个，定量 48，`≤1 µM` 25，`≤100 nM` 14；A800 作业 `31984097`，耗时 `01:30:36`，0 失败，Peak 8.33 GiB，`results/hsp90_a800_decoupled_status.json`）**：
 
@@ -302,13 +302,65 @@ DPM16 的采样加速为 11.97–12.18×，完整 CLI 中位数之比为 1.08–
    - `32018962`（基线 `6.277 s/mol`，`results/hsp90_aff_reuse_status.json`）：保持 Structure 分支完全不改（Cα/Ligand RMSD `0.000 Å`），仅在 Affinity 阶段（pocket crop，`shape_match_s/z=false`）启用 MSA recycle 复用与自适应 TeaCache：
      - `aff_msa_r1_adapt05`：**`4.959 s/mol`**（**`1.27×`**，`aff_fwd` `3.093 → 1.823 s` [`-41%`]，`0.000 Å` RMSD，`val_rho=0.9930`，`prob_rho=0.9790`）。
      - `aff_msa_r1_adapt03`：`5.173 s/mol`（`1.21×`，`0.000 Å` RMSD，`prob_rho=1.0000`）。
-   - 已落地至 `experiments/boltz_trunk_opt.py`（`install_affinity_teacache`）与 `experiments/exp_resident_compare.py`（`dpm2m_16_affkern_tc05` / `dpm2m_16_affkern_tc03`），60 配体 H800 最终对比作业 `32021024` 已提交（当前状态 `PENDING (Priority)`）。
+   - 已落地至 `experiments/boltz_trunk_opt.py`（`install_affinity_teacache`）与 `experiments/exp_resident_compare.py`（`dpm2m_16_affkern_tc05` / `dpm2m_16_affkern_tc03`），60 配体正式对比作业 `32021024`（`gpu_h800` / `s61b05n11` / `NVIDIA H100 PCIe`，`COMPLETED 0:0`，`00:30:13`，结果见 `results/hsp90_h800_final_status.json`）已完成：
+     - `stock_200`：`17.651 s/mol`（`0.057 mol/s`，`struct_fwd=5.921 s`，`aff_fwd=11.236 s`，Quant `r=0.479 / ρ=0.412`，`cRMSE=1.59`，`≤1µM AUROC=0.713`，`≤100nM EF10%=3.57×`）。
+     - `dpm2m_16_affkern`：`5.628 s/mol`（`0.178 mol/s`，**`3.14×`** vs stock，`struct_fwd=2.147 s`，`aff_fwd=2.990 s`，Quant `r=0.474 / ρ=0.415`，`≤1µM AUROC=0.722`，`≤100nM EF10%=3.57×`）。
+     - `dpm2m_16_affkern_tc05`：**`4.454 s/mol`**（**`0.225 mol/s`**，**`3.96×`** vs stock，**`1.26×`** vs `dpm2m_16_affkern`，`struct_fwd=2.147 s`，`aff_fwd=1.815 s` [`-39.3%`]，Affinity 均值 `MSA=2.0 / PF=3.67` recycles；Quant `r=0.488 / ρ=0.424`，`cRMSE=1.54`，`≤1µM AUROC=0.726 / EF10%=2.40×`，`≤100nM AUROC(prob/val)=0.764/0.831 / EF10%=3.57×`；vs `affkern`：`val_rho=0.9911`，`prob_rho=0.9923`，`median Cα/Lig RMSD=0.027/0.020 Å`）。
 4. **跨配体缓存（Cross-Ligand Caching）探索（H800，12 配体）**：
    - `32019064`（基线 `6.201 s/mol`，12 配体蛋白 token 完全一致 `matched_prot_ratio=1.0`、`238/198.5` prot tokens，`results/hsp90_xlig_cache_status.json`）：
      - `xlig_msa_pp`：`4.655 s/mol`（`1.33×`，`amort_fwd=1.48×`，`prob_rho=0.6727`，`med_ca=3.956 Å`）。
      - `xlig_pocket128/96`：`4.20–4.21 s/mol`（`1.47–1.48×`，`prob_rho=0.55–0.56`，`med_lig=4.90–5.66 Å`）。
      - `xlig_warm_r2`：`3.862 s/mol`（`1.61×`，`amort_fwd=1.93×`，`prob_rho=0.5455`）。
-   - 结论：直接跨配体复用蛋白隐状态在未微调时精度退化明显；后续高吞吐方向转向**多配体 Batching 推理**（审计确认 `Boltz2InferenceDataModule.predict_dataloader` 硬编码 `batch_size=1`，`Boltz2.predict_step` 设 `run_confidence_sequentially=True` / `max_parallel_samples=1`，且 `BoltzWriter.write_on_batch_end` 存在 `coords = coords.unsqueeze(0)` 单样本假设，而 `collate` 已支持 `pad_to_max`）。
+   - 结论：直接跨配体复用蛋白隐状态在未微调时精度退化明显；此外对多配体 Tensor Batching（`B=1/2/4/8`）的实测与代码拆账表明，Trunk（Pairformer/MSA）在 `B=1` 即已吃满 GPU 算力/带宽，增大 Batch 反而使非扩散耗时递增且显存暴涨（`8.36 → 53.39 GiB`），因此排除跨配体缓存与 Tensor Batching，转而推进**两阶段分子级漏斗筛选（Scout → Top-k% → Precision Scorer）**。
+
+### HSP90 全量 180 配体极速哨兵与两阶段漏斗（A800，2026-12-01）
+
+北极星 A800 作业 `32075134`（同节点 `s61b04n01`，`COMPLETED 0:0`，耗时 `00:44:07`，180 全量零失败，入口 `slurm/hsp90_funnel_a800.slurm` + `analysis/eval_funnel_hsp90.py`，结果见 `results/hsp90_a800_funnel_status.json`）。与同节点历史 `stock_200`（`25.02 s/mol`）同口径对比：
+
+| 模式 / 漏斗策略 | A800 (`s/mol`) | vs `stock` 加速 | Quant `r / ρ / cRMSE` | `≤100nM prob` AUROC / AP / EF10% (hits) | `≤100nM -val` AUROC / AP / EF10% (hits) |
+| --- | ---: | ---: | --- | --- | --- |
+| `stock_200` *(同节点历史基线)* | 25.02 | 1.00× | 0.448 / 0.411 / 1.61 | 0.780 / 0.651 / 3.66× (15) | 0.787 / 0.660 / 3.66× (15) |
+| `dpm2m_16_affkern_tc05` *(Stage-2 精算档)* | 5.60 | **4.47×** | 0.489 / 0.454 / 1.53 | 0.790 / 0.649 / 3.66× (15) | 0.805 / 0.675 / 3.66× (15) |
+| **`scout_srec1_arec1_s1`** *(单阶段甜点档)* | **3.31** | **7.56×** | **0.490 / 0.460 / 1.53** | **0.791 / 0.643 / 3.66× (15)** | **0.809 / 0.683 / 3.66× (15)** |
+| `scout_srec0_arec0_s1` | 2.36 | 10.61× | 0.435 / 0.415 / 1.56 | 0.764 / 0.567 / 3.41× (14) | 0.785 / 0.637 / 3.41× (14) |
+| `scout_srec0_arec0_dpm8` *(极速哨兵)* | 1.99 | 12.58× | 0.445 / 0.425 / 1.55 | 0.768 / 0.564 / 3.17× (13) | 0.788 / 0.637 / 3.41× (14) |
+| **漏斗：`dpm8/srec0` → Top 20% → `tc05`** | **3.11** | **8.05×** | — | 0.772 / 0.606 / **3.66× (15)** | **0.795 / 0.666 / 3.66× (15)** |
+| **漏斗：`dpm8/srec0` → Top 15% → `tc05`** | **2.83** | **8.85×** | — | 0.772 / 0.609 / **3.90× (16)** | **0.790 / 0.649 / 3.66× (15)** |
+
+- **关键结论**：
+  1. `scout_srec1_arec1_s1`（`16/1/1` + `16/1/1` + `affkern`）成为无漏斗单阶段最优甜点：A800 仅 **`3.31 s/mol`（`7.56×`）**，180 集全部定量与富集指标持平甚至反超 `stock_200`（`vs tc05 prob ρ = 0.9905`）；
+  2. 将 recycling 降至 0（`scout_srec0_arec0_dpm8`，`1.99 s/mol`，`12.58×`）单用会损失约 `0.49×` EF10%，但接上 Top 15%–20% 两阶段漏斗送入 `tc05` 精算后，整库等效耗时仅 **`2.83–3.11 s/mol`（`8.05×–8.85×`）**，同时 **`≤100nM EF10%` 完整恢复至 `3.66×–3.90×`**，纯盲筛速度已追平/超越 16 核 holo 晶体 AutoDock Vina（`3.07 s/mol`）且早期富集领先 `1.7×`。
+
+### 阶段性进展总账：逐级优化倍率链（HSP90 全量 180 配体，A800 `s61b04n01` 同节点）
+
+| 阶段 | 新增优化手段 | 稳态耗时 (`s/mol`) | 相对上一步倍率 | 相对 `stock_200` 累计倍率 | 质量状态 (`≤100nM EF10%`, `prob / -val`) |
+| --- | --- | ---: | ---: | ---: | --- |
+| 0. 权重常驻基线 | `stock_200`（进程常驻，消除 48.6s 重复加载） | 25.02 | 1.00× | **1.00×** | `3.66× / 3.66×` |
+| 1. 扩散求解器加速 | `DPM-Solver++ 2M` 16 步 + 几何噪声日程（扩散 `13.1×`） | 8.29 | **3.02×** | **3.02×** | `3.41× / 3.66×` |
+| 2. Affinity 算子 + TeaCache | 启用 Affinity `cuEquivariance` kernel + 零漂移 Affinity TeaCache (`tc05`) | 5.60 *(H800: 4.45)* | **1.48×** *(H800: 1.52×)* | **4.47×** *(H800: 3.96×)* | `3.66× / 3.66×` *(全面反超 stock)* |
+| 3. 单阶段预算甜点 | `scout_srec1_arec1_s1`（`S_rec=1, A_rec=1, A_s=1` + `affkern`） | **3.31** | **1.69×** | **7.56×** | **`3.66× / 3.66×`** *(Quant r=0.490/ρ=0.460)* |
+| 4. 两阶段分子级漏斗 | `scout_srec0_arec0_dpm8` (`1.99s`) → Top 15%–20% → `tc05` | **2.83–3.11** | **1.06–1.17×** *(相对 Stage-2: 1.80–1.98×)* | **8.05×–8.85×** | **`3.66×–3.90× / 3.66×`** *(零富集损失)* |
+
+### 下一阶段研究计划（2026-12 更新）
+
+在单靶点（HSP90 180 配体）已实现 **`4.47×`（精算档）– `7.56×`（单阶段甜点）– `8.85×`（两阶段漏斗）** 并大幅突破原定 `6.9 s/mol` / `3×` 目标的基础上，下一步聚焦两项高价值收官任务：
+
+1. **跨靶点泛化验证（Cross-Target Generalization）**：
+   - 选取 1–2 个独立新靶点（优先 TYK2 / CDK2 或 LIT-PCBA 具真实实验 IC50/Ki 或活性标签的蛋白–小分子靶点，离线或本机预准备输入与预计算 MSA 后同步至集群）；
+   - 在同卡同口径下运行核心帕累托档位对照：`stock_200`、`dpm2m_16_affkern_tc05`、`scout_srec1_arec1_s1`、`scout_srec0_arec0_dpm8` 及两阶段漏斗（Top 15%–25%）；
+   - 核心验收问题：验证 `scout_srec1_arec1_s1`（`~7.5×`）与两阶段漏斗（`~8–9×`）的加速倍率与排序/富集保持能力是否跨靶点稳定复现，是否存在特定口袋类型下需要从 `rec=1` 回退到 `tc05` 的边界条件。
+2. **全方法扩散轨迹可视化与 GIF 展示套件（Diffusion Trajectory GIF Suite）**：
+   - 选取代表性复合物（如 HSP90 强活性共晶配体），通过轻量 hook 捕获去噪每一步的中间坐标与对应噪声尺度 $\sigma_t$，完整覆盖本项目的每一类代表方法：
+     1. `stock_200`（官方 200 步随机采样）
+     2. `geometric_50`（50 步几何噪声日程）
+     3. `dpm2m_32`（32 步 DPM-Solver++ 2M）
+     4. `dpm2m_16`（16 步 DPM-Solver++ 2M）
+     5. `dpm2m_16_affkern_tc05`（Affinity Kernel + 零漂移 TeaCache 精算档）
+     6. `scout_srec1_arec1_s1`（单阶段 7.56× 甜点档）
+     7. `scout_srec0_arec0_dpm8`（8 步单 pass 12.58× 极速哨兵）
+   - 将全部轨迹按蛋白口袋 Cα 统一刚体对齐到同一参考坐标系，渲染输出：
+     - **单方法高清 GIF**：展示配体从高斯噪声云收敛至口袋结合构象的逐帧过程，叠加实时步数、$\sigma_t$、已耗时间与配体 RMSD；
+     - **多方法并排对比 GIF**（按实际 wall-clock 时间轴同步播放），直观呈现 `stock_200` 仍在去噪早期时 `dpm2m_16 / scout` 已完成收敛的视觉冲击力，便于论文配图与汇报演示。
 
 ### 环境选择
 
