@@ -1,0 +1,3 @@
+PyMOL Open-Source / Schrodinger PyMOL License Notification
+User notified to check the PyMOL license at https://www.pymol.org/
+Timestamp: 2026-12-03T17:27:30+08:00

@@ -1,0 +1,37 @@
+{
+  "job_id": "32077034_[0-20]",
+  "partition": "fat4way (21 shards x 5 cores = 105 cores)",
+  "receptor": "6TS6 chain A (1.33 A holo crystal, NW5 A:307 centroid, 20x20x20 A)",
+  "coverage": "105/105",
+  "mean_cpu_core_seconds_per_mol": 128.84961781431429,
+  "median_cpu_core_seconds_per_mol": 118.155471743,
+  "equiv_16core_seconds_per_mol": 8.053101113394643,
+  "pearson_r": 0.24888571613169128,
+  "spearman_rho": 0.20459370717975622,
+  "kendall_tau": 0.13581807900581258,
+  "crmse_pkd_equiv": 1.415727739557036,
+  "le_1nM": {
+    "n_actives": 16,
+    "auroc": 0.5154494382022472,
+    "ef10": 1.3125,
+    "top10_hits": 2
+  },
+  "le_10nM": {
+    "n_actives": 44,
+    "auroc": 0.6296572280178837,
+    "ef10": 1.1931818181818181,
+    "top10_hits": 5
+  },
+  "le_100nM": {
+    "n_actives": 63,
+    "auroc": 0.6965230536659108,
+    "ef10": 1.5,
+    "top10_hits": 9
+  },
+  "le_1uM": {
+    "n_actives": 79,
+    "auroc": 0.7222492697176242,
+    "ef10": 1.3291139240506329,
+    "top10_hits": 10
+  }
+}

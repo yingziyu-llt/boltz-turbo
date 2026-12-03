@@ -23,11 +23,21 @@ data/stability/
 data/fep/
 data/litpcba/
 
-# Heavy experiment outputs & logs (keep curated results/*_status.json)
+# Heavy experiment outputs & logs (keep curated results/*_status.json & fxia2025 summaries)
 results/*/
 results/*.log
+results/*.tar.gz
 slurm-*.out
 *.err
+
+# Draft / intermediate visualizations & PyMOL sessions
+viz/sessions/
+viz/compare_*.gif
+viz/fxia56_*.gif
+viz/wallclock_*
+
+# External benchmark scratch
+fair-benchmark-runner/
 
 # Model checkpoints
 *.ckpt

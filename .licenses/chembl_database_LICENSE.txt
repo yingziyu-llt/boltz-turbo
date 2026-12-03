@@ -1,0 +1,4 @@
+ChEMBL Database Terms of Use Notification
+Users must check and comply with the ChEMBL terms of use at:
+https://chembl.gitbook.io/chembl-interface-documentation/about
+Recorded: 2026-12-02T00:15:30+08:00
